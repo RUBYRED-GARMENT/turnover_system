@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>RUBYRED – Resignation System</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+:root{--bg:#09090c;--card:#17171D;--ruby:#8F0D2E;--acc:#FF0F4B;--tx:#ececf1;--mut:#9a9aa8;--bd:rgba(255,255,255,.08)}
+*{box-sizing:border-box}
+body{margin:0;display:flex;min-height:100vh;color:var(--tx);font:14px/1.5 'Segoe UI',system-ui,sans-serif;
+  background:radial-gradient(1100px 560px at 85% -10%,rgba(143,13,46,.28),transparent),var(--bg)}
+.hide{display:none!important}
+.side{width:232px;flex-shrink:0;position:sticky;top:0;height:100vh;padding:24px 14px;
+  background:rgba(23,23,29,.85);backdrop-filter:blur(10px);border-right:1px solid var(--bd)}
+.brand{font-weight:800;letter-spacing:.14em;font-size:19px;margin-bottom:28px;padding-left:6px}
+.brand b{color:var(--acc)}
+.brand small{display:block;font-weight:400;letter-spacing:.02em;color:var(--mut);font-size:12px;margin-top:2px}
+.nav{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid transparent;
+  color:var(--mut);padding:11px 14px;border-radius:10px;margin-bottom:6px;font:inherit;cursor:pointer;transition:.2s}
+.nav:hover{background:rgba(255,255,255,.04);color:#fff}
+.nav.active{color:#fff;border-left-color:var(--acc);background:linear-gradient(90deg,rgba(143,13,46,.6),rgba(143,13,46,.08))}
+main{flex:1;min-width:0;padding:28px}
+.page{display:none}.page.active{display:block}
+h1{margin:0 0 18px;font-size:24px}h3{margin:20px 0 12px}h4{margin:0 0 10px;font-weight:600}
+.card{background:rgba(23,23,29,.88);backdrop-filter:blur(8px);border:1px solid var(--bd);border-radius:14px;padding:18px;margin-bottom:16px}
+label{display:block;color:var(--mut);font-size:12px;margin-bottom:5px}
+input,select{width:100%;background:#0e0e13;border:1px solid var(--bd);color:var(--tx);padding:10px 12px;border-radius:9px;font:inherit;color-scheme:dark}
+input:focus,select:focus{outline:0;border-color:var(--acc)}
+.row{display:flex;gap:10px}
+.btn{background:var(--ruby);color:#fff;border:0;padding:10px 20px;border-radius:9px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap;transition:.2s}
+.btn:hover{background:var(--acc)}.btn:disabled{opacity:.45;cursor:not-allowed;background:var(--ruby)}
+.btn.ghost{background:transparent;border:1px solid var(--bd);color:var(--tx)}
+.btn.ghost:hover{border-color:var(--acc);background:rgba(255,15,75,.08)}
+.btn.big{margin-top:18px;padding:13px 30px;font-size:15px}
+.errtxt{color:var(--acc);margin:10px 0 0;font-weight:600}
+.mut{color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.kv{background:#0e0e13;border:1px solid var(--bd);border-radius:10px;padding:10px 12px}
+.kv span{display:block;color:var(--mut);font-size:11px}.kv b{font-size:15px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.tw{overflow:auto;border-radius:10px;border:1px solid var(--bd)}
+table{width:100%;border-collapse:collapse;min-width:820px}
+th{background:rgba(143,13,46,.35);text-align:left;padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+td{padding:10px 12px;border-top:1px solid var(--bd)}
+tbody tr:hover{background:rgba(255,15,75,.06)}
+.empty{text-align:center;color:var(--mut);padding:26px}
+.pager{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:14px}
+.slbar{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.slicers{display:flex;gap:10px;flex-wrap:wrap}
+.sl{position:relative}
+.slb{background:#0e0e13;border:1px solid var(--bd);color:var(--tx);padding:8px 12px;border-radius:9px;cursor:pointer;font:inherit;min-width:140px;text-align:left}
+.slb span{display:block;color:var(--mut);font-size:11px}.slb em{font-style:normal;font-weight:600}
+.slb:hover{border-color:var(--acc)}
+.slp{position:absolute;z-index:20;top:100%;left:0;margin-top:4px;min-width:200px;max-height:260px;overflow:auto;background:#1b1b22;border:1px solid var(--bd);border-radius:10px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.6)}
+.ck{display:flex;align-items:center;gap:8px;padding:6px 8px;margin:0;color:var(--tx);font-size:13px;cursor:pointer;border-radius:6px}
+.ck:hover{background:rgba(255,15,75,.1)}
+.ck input{width:auto;accent-color:var(--acc)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:linear-gradient(160deg,rgba(143,13,46,.35),rgba(23,23,29,.9) 60%);border:1px solid var(--bd);border-radius:14px;padding:14px}
+.kpi span{color:var(--mut);font-size:12px}.kpi b{display:block;font-size:22px;margin:4px 0;word-break:break-word}
+.kpi small{color:var(--mut);font-size:11px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.charts .wide{grid-column:1/-1}
+.cv{position:relative;height:300px}
+.loader{position:fixed;top:0;left:0;right:0;height:3px;z-index:99;background:linear-gradient(90deg,transparent,var(--acc),transparent);background-size:50% 100%;background-repeat:no-repeat;animation:ld 1s linear infinite}
+@keyframes ld{from{background-position:-50% 0}to{background-position:150% 0}}
+#toasts{position:fixed;top:16px;right:16px;z-index:100;display:flex;flex-direction:column;gap:8px}
+.toast{background:#1b1b22;border:1px solid var(--bd);border-left:4px solid #2ecc71;padding:12px 16px;border-radius:10px;max-width:340px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.toast.err{border-left-color:var(--acc)}
+@media(max-width:860px){
+  body{flex-direction:column}
+  .side{width:100%;height:auto;position:static;display:flex;gap:6px;overflow:auto;padding:12px;border-right:0;border-bottom:1px solid var(--bd)}
+  .brand{display:none}.nav{width:auto;white-space:nowrap;margin:0}
+  main{padding:16px}.charts{grid-template-columns:1fr}
+}
+</style>
+
+</head>
+<body>
+  <div id="loader" class="loader hide"></div>
+  <div id="toasts"></div>
+
+  <aside class="side">
+    <div class="brand">RUBY<b>RED</b><small>Resignation System</small></div>
+    <button class="nav active" data-p="entry">Resignation Entry</button>
+    <button class="nav" data-p="records">Resignation Records</button>
+    <button class="nav" data-p="dash">Analytics Dashboard</button>
+  </aside>
+
+  <main>
+    <!-- PAGE 1 -->
+    <section id="entry" class="page active">
+      <h1>Resignation Entry</h1>
+      <div class="card">
+        <label>Employee Code</label>
+        <div class="row">
+          <input id="code" placeholder="Enter employee code" autocomplete="off">
+          <button id="btnSearch" class="btn">Search</button>
+        </div>
+        <p id="notFound" class="errtxt hide">Employee Code Not Found</p>
+      </div>
+
+      <div id="empCard" class="card hide">
+        <div id="empInfo" class="grid"></div>
+        <h3>Resignation Details</h3>
+        <div class="grid3">
+          <div><label>Leaving Date</label><input type="date" id="leave"></div>
+          <div><label>Supervisor</label><select id="sup"></select></div>
+          <div><label>Resignation Reason</label><select id="reason"></select></div>
+        </div>
+        <button id="btnConfirm" class="btn big">Confirm Resignation</button>
+      </div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section id="records" class="page">
+      <h1>Resignation Records</h1>
+      <div class="card">
+        <div class="filters">
+          <input id="rSearch" placeholder="Search code or name">
+          <select id="fDept"></select>
+          <select id="fSup"></select>
+          <select id="fReason"></select>
+          <input type="date" id="dFrom" title="From">
+          <input type="date" id="dTo" title="To">
+          <button id="btnSort" class="btn ghost">Leaving Date ↓</button>
+          <button id="btnRClear" class="btn ghost">Reset</button>
+        </div>
+        <p class="mut">Total records: <b id="total">0</b></p>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Job</th><th>Employment</th><th>Leaving</th><th>Supervisor</th><th>Reason</th></tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="pager">
+          <button id="prev" class="btn ghost">Prev</button>
+          <span id="pgInfo" class="mut"></span>
+          <button id="next" class="btn ghost">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section id="dash" class="page">
+      <h1>Analytics Dashboard</h1>
+      <div class="card slbar">
+        <div id="slicers" class="slicers"></div>
+        <button id="btnReset" class="btn ghost">Reset Filters</button>
+      </div>
+      <div id="dashEmpty" class="card empty hide">No resignation data matches the selected filters.</div>
+      <div id="kpis" class="kpis"></div>
+      <div class="charts">
+        <div class="card wide"><h4>Monthly Resignation Trend</h4><div class="cv"><canvas id="c1"></canvas></div></div>
+        <div class="card"><h4>Resignations by Department</h4><div class="cv"><canvas id="c2"></canvas></div></div>
+        <div class="card"><h4>Resignation Reasons</h4><div class="cv"><canvas id="c3"></canvas></div></div>
+        <div class="card"><h4>Resignations by Supervisor</h4><div class="cv"><canvas id="c4"></canvas></div></div>
+        <div class="card"><h4>Resignations by Service Length</h4><div class="cv"><canvas id="c6"></canvas></div></div>
+        <div class="card wide"><h4>Department vs Resignation Reason</h4><div class="cv"><canvas id="c5"></canvas></div></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+/* ======================= SETTINGS ======================= */
+/* Paste your Google Apps Script Web App URL between the quotes */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzC0qzmOroA2L3tPdZKkTF_SxXNy7e93Otnp-nqpuuGht_-BP8h1sN4FdrrNe0ZWii3fQ/exec';
+/* ======================================================== */
+(function () {
+  function call(name, args) {
+    if (!API_URL || API_URL.indexOf('PASTE') === 0)
+      return Promise.reject(new Error('API_URL is not set at the top of index.html'));
+    return fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ fn: name, args: args }) })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+  }
+  function runner(ok, fail) {
+    return new Proxy({}, { get: (t, n) => {
+      if (n === 'withSuccessHandler') return f => runner(f, fail);
+      if (n === 'withFailureHandler') return f => runner(ok, f);
+      return (...a) => call(n, a).then(r => ok && ok(r)).catch(e => fail && fail(e));
+    } });
+  }
+  window.google = { script: { run: runner() } };
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PAL = ['#FF0F4B','#8F0D2E','#E85D75','#C2185B','#5C0A1E','#FF7A93','#B3263F','#D6336C','#7A1F35','#FFB3C1'];
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+Chart.defaults.color = '#b8b8c4';
+Chart.defaults.borderColor = 'rgba(255,255,255,.07)';
+let EMP = null, REC = [], DASH = null, CH = {}, busy = false;
+
+/* ---------- core helpers ---------- */
+function toast(m, t) {
+  const d = document.createElement('div');
+  d.className = 'toast ' + (t || '');
+  d.textContent = m;
+  $('#toasts').append(d);
+  setTimeout(() => d.remove(), 4200);
+}
+function call(fn, ...a) {
+  $('#loader').classList.remove('hide');
+  return new Promise(res => google.script.run
+    .withSuccessHandler(r => { $('#loader').classList.add('hide'); res(r || {ok:false,message:'Empty response'}); })
+    .withFailureHandler(e => { $('#loader').classList.add('hide'); res({ok:false,message:e.message}); })
+    [fn](...a));
+}
+async function load(fn, ...a) {
+  const r = await call(fn, ...a);
+  if (!r.ok) { toast(r.message, 'err'); return null; }
+  return r.data;
+}
+const uniq = (a, k) => [...new Set(a.map(r => r[k]).filter(Boolean))].sort();
+const cnt = (a, f) => a.reduce((m, r) => { const k = f(r); m[k] = (m[k] || 0) + 1; return m; }, {});
+const ent = o => Object.entries(o).sort((a, b) => b[1] - a[1]);
+function fill(s, arr, ph) {
+  const cur = $(s).value;
+  $(s).innerHTML = `<option value="">${ph}</option>` + arr.map(v => `<option>${esc(v)}</option>`).join('');
+  if (arr.includes(cur)) $(s).value = cur;
+}
+
+/* ---------- navigation ---------- */
+$$('.nav').forEach(b => b.onclick = () => go(b.dataset.p));
+async function go(p) {
+  $$('.nav').forEach(b => b.classList.toggle('active', b.dataset.p === p));
+  $$('.page').forEach(s => s.classList.toggle('active', s.id === p));
+  if (p === 'records') await loadRecords();
+  if (p === 'dash') await loadDash();
+}
+
+/* ---------- PAGE 1: entry ---------- */
+function hideEmp() {
+  EMP = null;
+  $('#empCard').classList.add('hide');
+  $('#notFound').classList.add('hide');
+  $('#btnConfirm').disabled = false;
+}
+async function init() {
+  const d = await load('getDropdownData');
+  if (d) { fill('#sup', d.supervisors, 'Select supervisor'); fill('#reason', d.reasons, 'Select reason'); }
+}
+$('#btnSearch').onclick = search;
+$('#code').onkeydown = e => { if (e.key === 'Enter') search(); };
+async function search() {
+  const c = $('#code').value.trim();
+  hideEmp();
+  if (!c) return toast('Please enter an employee code', 'err');
+  const r = await call('getEmployeeByCode', c);
+  if (!r.ok) return toast(r.message, 'err');
+  if (!r.found) return $('#notFound').classList.remove('hide');
+  EMP = r.data;
+  $('#empInfo').innerHTML = [['Employee Code', EMP.code], ['Employee Name', EMP.name], ['Department', EMP.dept],
+    ['Job Description', EMP.job], ['Employment Date', EMP.empDate]]
+    .map(([k, v]) => `<div class="kv"><span>${k}</span><b>${esc(v)}</b></div>`).join('');
+  $('#empCard').classList.remove('hide');
+  const ex = await call('checkExistingResignation', c);
+  if (ex.ok && ex.data) {
+    $('#btnConfirm').disabled = true;
+    toast('Employee Already Registered! This employee is already registered in the Resignation Database.', 'err');
+  }
+}
+$('#btnConfirm').onclick = async () => {
+  if (busy || !EMP) return;
+  const d = { code: EMP.code, leavingDate: $('#leave').value, supervisor: $('#sup').value, reason: $('#reason').value };
+  if (!d.leavingDate || !d.supervisor || !d.reason) return toast('Please complete all required fields', 'err');
+  busy = true;
+  const b = $('#btnConfirm');
+  b.disabled = true; b.textContent = 'Saving...';
+  const r = await call('submitResignation', d);
+  busy = false; b.textContent = 'Confirm Resignation'; b.disabled = false;
+  if (r.ok) {
+    toast(r.message);
+    ['#code', '#leave', '#sup', '#reason'].forEach(s => $(s).value = '');
+    hideEmp();
+  } else {
+    toast((r.title ? r.title + ' – ' : '') + r.message, 'err');
+    if (r.code === 'DUPLICATE') b.disabled = true;
+  }
+};
+
+/* ---------- PAGE 2: records ---------- */
+const RS = { page: 1, per: 15, desc: true };
+async function loadRecords() {
+  const d = await load('getResignationRecords');
+  if (!d) return;
+  REC = d;
+  fill('#fDept', uniq(REC, 'dept'), 'All Departments');
+  fill('#fSup', uniq(REC, 'sup'), 'All Supervisors');
+  fill('#fReason', uniq(REC, 'reason'), 'All Reasons');
+  drawRecords();
+}
+function drawRecords() {
+  const q = $('#rSearch').value.trim().toLowerCase(), fd = $('#fDept').value, fs = $('#fSup').value,
+        fr = $('#fReason').value, a = $('#dFrom').value, b = $('#dTo').value;
+  const l = REC.filter(r =>
+    (!q || String(r.code).toLowerCase().includes(q) || String(r.name).toLowerCase().includes(q)) &&
+    (!fd || r.dept === fd) && (!fs || r.sup === fs) && (!fr || r.reason === fr) &&
+    (!a || r.leaveDate >= a) && (!b || r.leaveDate <= b));
+  l.sort((x, y) => RS.desc ? y.leaveDate.localeCompare(x.leaveDate) : x.leaveDate.localeCompare(y.leaveDate));
+  $('#total').textContent = l.length;
+  const pages = Math.max(1, Math.ceil(l.length / RS.per));
+  RS.page = Math.min(RS.page, pages);
+  const s = l.slice((RS.page - 1) * RS.per, RS.page * RS.per);
+  $('#tbody').innerHTML = s.length ? s.map(r => `<tr><td>${esc(r.code)}</td><td>${esc(r.name)}</td><td>${esc(r.dept)}</td>
+    <td>${esc(r.job)}</td><td>${esc(r.empDate)}</td><td>${esc(r.leaveDate)}</td><td>${esc(r.sup)}</td><td>${esc(r.reason)}</td></tr>`).join('')
+    : '<tr><td colspan="8" class="empty">No records found</td></tr>';
+  $('#pgInfo').textContent = `Page ${RS.page} / ${pages}`;
+  $('#prev').disabled = RS.page <= 1;
+  $('#next').disabled = RS.page >= pages;
+}
+['#rSearch', '#fDept', '#fSup', '#fReason', '#dFrom', '#dTo'].forEach(s => $(s).oninput = () => { RS.page = 1; drawRecords(); });
+$('#btnSort').onclick = () => { RS.desc = !RS.desc; $('#btnSort').textContent = 'Leaving Date ' + (RS.desc ? '↓' : '↑'); drawRecords(); };
+$('#btnRClear').onclick = () => { ['#rSearch', '#fDept', '#fSup', '#fReason', '#dFrom', '#dTo'].forEach(s => $(s).value = ''); RS.page = 1; drawRecords(); };
+$('#prev').onclick = () => { RS.page--; drawRecords(); };
+$('#next').onclick = () => { RS.page++; drawRecords(); };
+
+/* ---------- PAGE 3: dashboard ---------- */
+const SL = [['year', 'Year'], ['month', 'Month'], ['dept', 'Department'], ['sup', 'Supervisor'], ['job', 'Job Description'], ['reason', 'Reason']];
+const sel = {}; SL.forEach(([k]) => sel[k] = new Set());
+
+async function loadDash() {
+  const d = await load('getDashboardData');
+  if (!d) return;
+  DASH = d; buildSlicers(); render();
+}
+function buildSlicers() {
+  const box = $('#slicers'); box.innerHTML = '';
+  SL.forEach(([k, label]) => {
+    const num = k === 'year' || k === 'month';
+    const vals = DASH.options[k] || [];
+    const w = document.createElement('div'); w.className = 'sl';
+    w.innerHTML = `<button class="slb" type="button"><span>${label}</span><em>All</em></button>
+      <div class="slp hide"><label class="ck"><input type="checkbox" data-all> All</label>
+      ${vals.map(v => `<label class="ck"><input type="checkbox" value="${esc(v)}"> ${esc(k === 'month' ? MN[v - 1] : v)}</label>`).join('')}</div>`;
+    const panel = w.querySelector('.slp');
+    const upd = () => {
+      w.querySelector('em').textContent = sel[k].size ? sel[k].size + ' selected' : 'All';
+      w.querySelector('[data-all]').checked = !sel[k].size;
+      w.querySelectorAll('input[value]').forEach(i => i.checked = sel[k].has(num ? +i.value : i.value));
+    };
+    w.querySelector('.slb').onclick = e => {
+      e.stopPropagation();
+      $$('.slp').forEach(p => p !== panel && p.classList.add('hide'));
+      panel.classList.toggle('hide');
+    };
+    panel.onclick = e => e.stopPropagation();
+    panel.onchange = e => {
+      const i = e.target;
+      if (i.hasAttribute('data-all')) sel[k].clear();
+      else { const v = num ? +i.value : i.value; i.checked ? sel[k].add(v) : sel[k].delete(v); }
+      upd(); render();
+    };
+    upd(); box.append(w);
+  });
+}
+document.addEventListener('click', () => $$('.slp').forEach(p => p.classList.add('hide')));
+$('#btnReset').onclick = () => { SL.forEach(([k]) => sel[k].clear()); buildSlicers(); render(); };
+
+function render() {
+  const R = DASH.records.filter(r => SL.every(([k]) => !sel[k].size || sel[k].has(r[k])));
+  $('#dashEmpty').classList.toggle('hide', R.length > 0);
+  kpis(R); charts(R);
+}
+
+/* Turnover = resignations / average month-end headcount of the selected period.
+   Headcount(month end) = employees hired by then − resignations registered by then (assumes Employees sheet keeps resigned staff). */
+function turnover(R) {
+  const all = DASH.records;
+  if (!all.length) return { v: '—', s: 'No data' };
+  const ym = r => r.year * 12 + r.month - 1;
+  const ys = all.map(ym), a = Math.min(...ys), b = Math.max(...ys), hc = [];
+  for (let i = a; i <= b; i++) {
+    const y = Math.floor(i / 12), m = i % 12 + 1;
+    if ((sel.year.size && !sel.year.has(y)) || (sel.month.size && !sel.month.has(m))) continue;
+    const end = new Date(y, m, 0, 23, 59, 59).getTime();
+    const e = DASH.employees.filter(x => (!sel.dept.size || sel.dept.has(x.dep)) && new Date(x.d + 'T00:00:00').getTime() <= end).length;
+    const l = all.filter(r => (!sel.dept.size || sel.dept.has(r.dept)) && new Date(r.leaveDate + 'T00:00:00').getTime() <= end).length;
+    hc.push(e - l);
+  }
+  const avg = hc.length ? hc.reduce((s, x) => s + x, 0) / hc.length : 0;
+  if (avg <= 0) return { v: 'N/A', s: 'Provisional – headcount data required' };
+  const codes = new Set(DASH.employees.map(x => String(x.c).toLowerCase()));
+  const prov = all.some(r => !codes.has(String(r.code).toLowerCase()));
+  return { v: (R.length / avg * 100).toFixed(1) + '%', s: (prov ? 'Provisional · ' : '') + 'Avg headcount ≈ ' + avg.toFixed(0) };
+}
+
+function kpis(R) {
+  const top = o => { const e = ent(o)[0]; return e ? [e[0], e[1]] : ['—', 0]; };
+  const hr = top(cnt(R, r => r.reason)), hs = top(cnt(R, r => r.sup));
+  const hm = top(cnt(R, r => MN[r.month - 1] + ' ' + r.year));
+  const sv = R.filter(r => r.svc != null);
+  const avg = sv.length ? (sv.reduce((s, r) => s + r.svc, 0) / sv.length).toFixed(1) + ' months' : '—';
+  const early = sv.filter(r => r.svc < 3).length, t = turnover(R);
+  const cards = [
+    ['Total Resignation', R.length, 'registered records'],
+    ['Turnover Rate', t.v, t.s],
+    ['Highest Reason', hr[0], hr[1] + ' resignations'],
+    ['Highest Supervisor', hs[0], hs[1] + ' resignations'],
+    ['Highest Month', hm[0], hm[1] + ' resignations'],
+    ['Average Service Length', avg, 'employment → leaving'],
+    ['Early Left', early, 'left within < 3 months']
+  ];
+  $('#kpis').innerHTML = cards.map(([t, v, s]) => `<div class="kpi"><span>${t}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`).join('');
+}
+
+function mk(id, type, data, opt) {
+  if (CH[id]) CH[id].destroy();
+  CH[id] = new Chart($('#' + id), { type, data, options: Object.assign({ responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }, opt || {}) });
+}
+function charts(R) {
+  const col = i => PAL[i % PAL.length];
+  // 1 – monthly trend by year
+  const years = [...new Set(R.map(r => r.year))].sort();
+  mk('c1', 'line', { labels: MN, datasets: years.map((y, i) => ({ label: y, data: MN.map((_, m) => R.filter(r => r.year === y && r.month === m + 1).length),
+    borderColor: col(i), backgroundColor: col(i), tension: .3 })) },
+    { plugins: { legend: { display: years.length > 0 } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } });
+  // 2 – by department (horizontal)
+  const d = ent(cnt(R, r => r.dept));
+  mk('c2', 'bar', { labels: d.map(x => x[0]), datasets: [{ data: d.map(x => x[1]), backgroundColor: '#FF0F4B', borderRadius: 5 }] },
+    { indexAxis: 'y', scales: { x: { beginAtZero: true, ticks: { precision: 0 } } } });
+  // 3 – reasons donut
+  const re = ent(cnt(R, r => r.reason)), tot = R.length || 1;
+  mk('c3', 'doughnut', { labels: re.map(x => `${x[0]} (${(x[1] / tot * 100).toFixed(0)}%)`),
+    datasets: [{ data: re.map(x => x[1]), backgroundColor: re.map((_, i) => col(i)), borderColor: '#17171D' }] },
+    { cutout: '60%', plugins: { legend: { display: true, position: 'right', labels: { boxWidth: 12 } } } });
+  // 4 – by supervisor
+  const s = ent(cnt(R, r => r.sup));
+  mk('c4', 'bar', { labels: s.map(x => x[0]), datasets: [{ data: s.map(x => x[1]), backgroundColor: '#8F0D2E', borderRadius: 5 }] },
+    { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } });
+  // 5 – department × reason (stacked)
+  const reasons = uniq(R, 'reason');
+  mk('c5', 'bar', { labels: d.map(x => x[0]), datasets: reasons.map((rs, i) => ({ label: rs, backgroundColor: col(i),
+    data: d.map(x => R.filter(r => r.dept === x[0] && r.reason === rs).length) })) },
+    { plugins: { legend: { display: true, position: 'bottom', labels: { boxWidth: 12 } } },
+      scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } } });
+  // 6 – service length buckets
+  const B = [['< 3 months', 0, 3], ['3–6 months', 3, 6], ['6–12 months', 6, 12], ['1–2 years', 12, 24], ['2–3 years', 24, 36], ['> 3 years', 36, 1e9]];
+  mk('c6', 'bar', { labels: B.map(b => b[0]), datasets: [{ backgroundColor: '#FF0F4B', borderRadius: 5,
+    data: B.map(([, lo, hi]) => R.filter(r => r.svc != null && r.svc >= lo && r.svc < hi).length) }] },
+    { scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } });
+}
+
+init();
+</script>
+
+</body>
+</html>
